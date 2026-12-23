@@ -58,8 +58,23 @@ Nothing is hard-coded.
 
 How it stays in sync:
 
-1. `netlify/functions/drive-work.mjs` reads the Drive folder live at `/api/drive-work`
+1. `api/drive-work.mjs` (Vercel) reads the Drive folder live at `/api/drive-work`
    (cached ~1 minute), so uploads and deletions show on the site within a minute or two.
 2. `.github/workflows/sync-drive.yml` runs `scripts/sync-drive.mjs` every hour. It rewrites
-   `assets/js/work-data.js` (the fallback list used for first paint and on non-Netlify hosts),
+   `assets/js/work-data.js` (the fallback list used for first paint and when the live listing is unavailable),
    makes poster frames for new videos and deletes posters of removed ones.
+
+## Admin panel
+
+`/admin` lets the owner hide, pin, feature, rename, reorder and move videos between sections.
+Google Drive is only read, never changed. Choices are saved in `assets/data/video-settings.json`
+in this repository (no database) and show on the site within about 30 seconds, without a redeploy.
+
+The site runs on Vercel, with the functions in `api/`. One-time setup in Vercel > Project > Settings >
+Environment Variables (Production), followed by a redeploy:
+
+- `ADMIN_PASSWORD`: the password for `/admin`, at least 10 characters.
+- `GITHUB_TOKEN`: a GitHub fine-grained personal access token limited to this repository, with
+  the permission **Contents: Read and write**. When it expires, saving stops until it is replaced.
+
+Hidden videos are only left off the website. They can still be opened in the public Drive folder.

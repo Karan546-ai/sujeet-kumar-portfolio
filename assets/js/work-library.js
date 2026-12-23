@@ -28,7 +28,7 @@ window.thumbFallback = function (img) {
 // First paint uses the hourly snapshot in window.WORK_DATA; then /api/drive-work (live Drive listing)
 // replaces it, so videos added to or deleted from Drive show up / disappear without a redeploy.
 (function () {
-    var ROOT_FOLDER = "1fooEe5ArRjdA7RegVuvokmxkLJLbi41o", LIVE_URL = "/api/drive-work";
+    var LIVE_URL = "/api/drive-work";
     var lib = document.getElementById("workLibrary"), reel = document.getElementById("videoReel");
     if (!lib && !reel) return;
 
@@ -39,14 +39,13 @@ window.thumbFallback = function (img) {
         "3D Work": "3D product renders, commercials and an international gold-winning short film.",
         "Video Editing": "Event films, corporate videos and brand edits for RK Steel, Aadhiti Industries, Soho Club and more.",
         "Shoot + Edit": "Shot on location and edited end-to-end: realtor reels, hiring events and action pieces.",
-        "New Uploads": "Fresh work, straight from the Drive folder.",
-        "Latest": "The newest uploads. This list updates automatically whenever new work lands in Google Drive."
+        "New Uploads": "Fresh work, straight from the Drive folder."
     };
     var NEW_DAYS = 30, REEL_COUNT = 9, PAGE = 12, today = Date.now();
     var PLAY = '<span class="wl-play"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>';
     function isNew(it) { return it[3] && (today - Date.parse(it[3])) / 864e5 <= NEW_DAYS; }
     function esc(s) { return String(s || "").replace(/[&<>"]/g, function (m) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]; }); }
-    function byDate(a, b) { return b[3] < a[3] ? -1 : b[3] > a[3] ? 1 : 0; }
+    var VS = window.VideoSettings, byDate = VS.byDate;
     function thumb(it, size) {
         return '<img loading="lazy" alt="' + esc(it[0]) + '" src="assets/images/posters/' + it[1] + '.jpg" data-fallback="https://drive.google.com/thumbnail?id=' + it[1] + "&sz=" + size + '" onerror="thumbFallback(this)">';
     }
@@ -108,8 +107,7 @@ window.thumbFallback = function (img) {
                 ["3", "Countries served"]
             ].map(function (s) { return '<div class="wl-stat"><span class="wl-stat-num">' + s[0] + '</span><span class="wl-stat-label">' + s[1] + "</span></div>"; }).join("");
 
-            var latest = newest(src, 24);
-            data = (latest.length ? [{ name: "Latest", folder: ROOT_FOLDER, items: latest }] : []).concat(src);
+            data = src;
             cat = 0;
             if (keepPlace) data.forEach(function (c, i) { if (c.name === prevName) cat = i; });
             else shown = PAGE;
@@ -131,12 +129,15 @@ window.thumbFallback = function (img) {
         });
     })();
 
-    // ---- Showreel: newest videos in the Drive "Best Work" folder (falls back to newest overall) ----
+    // ---- Showreel: videos featured in the admin panel, then the newest "Best Work" videos (falls back to newest overall) ----
     var reelItems = [];
     function renderReel(src) {
         if (!reel) return;
         var best = src.filter(function (c) { return c.name === "Best Work"; })[0];
-        reelItems = best && best.items.length ? best.items.slice().sort(byDate).slice(0, REEL_COUNT) : newest(src, REEL_COUNT);
+        var featured = VS.featured(src, settings);
+        reelItems = featured.concat((best ? best.items.slice().sort(byDate) : newest(src, REEL_COUNT)).filter(function (i) {
+            return !featured.some(function (f) { return f[1] === i[1]; });
+        })).slice(0, REEL_COUNT);
         reel.hidden = !reelItems.length;
         reel.querySelector(".vr-grid").innerHTML = reelItems.map(function (it, i) {
             return '<button type="button" class="vr-card' + (i ? "" : " vr-featured") + '" data-i="' + i + '">' +
@@ -150,27 +151,23 @@ window.thumbFallback = function (img) {
         var it = reelItems[+c.dataset.i]; play(it[1], it[0]);
     });
 
-    function renderAll(src, keepPlace) { renderLibrary(src, keepPlace); renderReel(src); }
-
-    // Live data keeps the snapshot's category names and order, and fills in dates Drive didn't show
-    function merge(live, snap) {
-        var byFolder = {}, dates = {}, order = snap.map(function (c) { return c.folder; });
-        snap.forEach(function (c) { byFolder[c.folder] = c; c.items.forEach(function (i) { dates[i[1]] = i[3]; }); });
-        var todayIso = new Date().toISOString().slice(0, 10);
-        return live.map(function (c) {
-            var prev = byFolder[c.folder];
-            return { name: prev ? prev.name : c.name, folder: c.folder, items: c.items.map(function (i) {
-                return [i[0], i[1], i[2], i[3] || dates[i[1]] || todayIso];
-            }).sort(byDate) };
-        }).sort(function (a, b) { return ((order.indexOf(a.folder) + 1) || 999) - ((order.indexOf(b.folder) + 1) || 999); });
+    // Admin panel settings (order, pins, hidden videos, titles) are applied to every listing before it is drawn
+    var settings = window.VIDEO_SETTINGS, current = [];
+    function renderAll(src, keepPlace) {
+        current = src;
+        var view = VS.publicView(src, settings);
+        renderLibrary(view, keepPlace); renderReel(view);
     }
 
     var snapshot = window.WORK_DATA || [];
     renderAll(snapshot, false);
     if (window.fetch && location.protocol !== "file:") {
+        // Hosts without the api/ functions use the settings file from the last deploy
+        if (!settings) fetch("assets/data/video-settings.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (s) { if (s) { settings = s; renderAll(current, true); } }).catch(function () { /* default order */ });
         fetch(LIVE_URL, { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (live) {
             if (!Array.isArray(live) || !live.length) return;
-            var merged = merge(live, snapshot);
+            var merged = VS.merge(live, snapshot);
             if (JSON.stringify(merged) !== JSON.stringify(snapshot)) renderAll(merged, true);
         }).catch(function () { /* keep the snapshot */ });
     }

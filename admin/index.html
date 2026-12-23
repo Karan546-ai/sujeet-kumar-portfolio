@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Admin | Portfolio videos</title>
+    <link rel="icon" href="/assets/images/logo/favicon.svg">
+    <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+    <form class="login" id="login" hidden>
+        <h1>Portfolio admin</h1>
+        <input type="text" name="username" autocomplete="username" value="admin" hidden>
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <button class="primary" type="submit">Sign in</button>
+        <p class="error" id="loginError" role="alert"></p>
+    </form>
+
+    <div id="app" hidden>
+        <header class="bar">
+            <h1>Portfolio videos</h1>
+            <span class="status" id="status" role="status"></span>
+            <a class="btn" href="/" target="_blank" rel="noopener">View site</a>
+            <button type="button" id="logout">Sign out</button>
+            <button type="button" id="discard" disabled>Discard</button>
+            <button type="button" class="primary" id="save" disabled>Save changes</button>
+        </header>
+        <main>
+            <p class="notice" id="notice" hidden></p>
+            <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+            <div class="tools">
+                <input type="search" id="search" placeholder="Search this section" aria-label="Search this section">
+                <p id="hint"></p>
+            </div>
+            <ul class="list" id="list"></ul>
+        </main>
+    </div>
+    <p class="loading" id="loading">Loading…</p>
+
+    <script src="/assets/js/work-data.js"></script>
+    <script src="/assets/js/video-settings.js"></script>
+    <script src="/admin/admin.js"></script>
+</body>
+</html>
