@@ -2,8 +2,7 @@
  "version": 1,
  "videos": {
   "1Q37BoTAh01ZKTxkuVy0e8NLYoGLjrVnz": {
-   "pinned": true,
-   "section": "1zZhYIQYfWQc4Mz3AHRBWNXOajQnzpufF"
+   "pinned": true
   },
   "1aS1NSIl_KKOyfS_B9VVFOBcuAjVboB8L": {
    "pinned": true
@@ -142,6 +141,7 @@
  },
  "order": {
   "1RHVQQzreNIV-te7IS1qmhZjrsbecKBqj": [
+   "1Q37BoTAh01ZKTxkuVy0e8NLYoGLjrVnz",
    "1Iu7JMdBBB13XrCAevjDwnX2olv9NXOji",
    "1km74YhxvdLkbpmHYfznb_jyNdyI6jbM8",
    "1Vge97mC6nqYAexAI7OMRt6eE1Vf9a01O",
@@ -187,7 +187,6 @@
    "1UT84xtFf3POW-SoUz8aXHvuGm7vVQ2J0"
   ],
   "1zZhYIQYfWQc4Mz3AHRBWNXOajQnzpufF": [
-   "1Q37BoTAh01ZKTxkuVy0e8NLYoGLjrVnz",
    "1WZqjeXoihsDQ-f-rG-H9e7hdVI1vwDHN",
    "1Sk0bzzVN43qV83cMb2RhxfGceTiss0cm",
    "1egLUw54S1sHKfw5dTHQde7L-tUZxCs7W",
