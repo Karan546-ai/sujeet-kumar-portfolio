@@ -19,6 +19,7 @@
     </form>
 
     <div id="app" hidden>
+        <div class="top" id="top">
         <header class="bar">
             <h1>Portfolio videos</h1>
             <span class="status" id="status" role="status"></span>
@@ -27,15 +28,17 @@
             <button type="button" id="discard" disabled>Discard</button>
             <button type="button" class="primary" id="save" disabled>Save changes</button>
         </header>
+        <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+        </div>
         <main>
             <p class="notice" id="notice" hidden></p>
-            <nav class="tabs" id="tabs" aria-label="Sections"></nav>
             <div class="tools">
                 <input type="search" id="search" placeholder="Search this section" aria-label="Search this section">
                 <p id="hint"></p>
             </div>
             <ul class="list" id="list"></ul>
         </main>
+        <div class="toast" id="toast" role="status"></div>
     </div>
     <p class="loading" id="loading">Loading…</p>
 

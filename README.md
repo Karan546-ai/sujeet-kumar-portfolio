@@ -70,6 +70,10 @@ How it stays in sync:
 Google Drive is only read, never changed. Choices are saved in `assets/data/video-settings.json`
 in this repository (no database) and show on the site within about 30 seconds, without a redeploy.
 
+Drag a video by its handle to reorder it, or drop it on another section to move it there (hold over a
+section to open it and pick the exact place). A move saves itself and can be undone. If other edits are
+still unsaved, it waits for **Save changes**.
+
 The site runs on Vercel, with the functions in `api/`. One-time setup in Vercel > Project > Settings >
 Environment Variables (Production), followed by a redeploy:
 
