@@ -394,9 +394,16 @@
             $("loginError").textContent = e.status === 401 ? "" : e.message;
         });
     }
+    function showPassword(on) {
+        $("password").type = on ? "text" : "password";
+        $("showPassword").textContent = on ? "Hide" : "Show";
+        $("showPassword").setAttribute("aria-label", on ? "Hide password" : "Show password");
+    }
+    $("showPassword").addEventListener("click", function () { showPassword($("password").type === "password"); $("password").focus(); });
     $("login").addEventListener("submit", function (e) {
         e.preventDefault();
-        var b = this.querySelector("button"); b.disabled = true; $("loginError").textContent = "";
+        showPassword(false);
+        var b = this.querySelector("[type=submit]"); b.disabled = true; $("loginError").textContent = "";
         api("POST", "/api/admin/login", { password: $("password").value }).then(function () { $("password").value = ""; return load(); })
             .catch(function (err) { $("loginError").textContent = err.message; }).then(function () { b.disabled = false; });
     });

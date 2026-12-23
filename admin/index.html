@@ -13,7 +13,10 @@
         <h1>Portfolio admin</h1>
         <input type="text" name="username" autocomplete="username" value="admin" hidden>
         <label for="password">Password</label>
-        <input id="password" type="password" autocomplete="current-password" required>
+        <div class="password">
+            <input id="password" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required>
+            <button type="button" id="showPassword" aria-controls="password" aria-label="Show password">Show</button>
+        </div>
         <button class="primary" type="submit">Sign in</button>
         <p class="error" id="loginError" role="alert"></p>
     </form>
